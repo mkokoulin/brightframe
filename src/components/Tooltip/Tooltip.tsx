@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useFloatingCoords, FLOATING_TRANSFORM } from "../../hooks/useFloatingCoords";
 import styles from "./Tooltip.module.css";
 
 export type TooltipPosition = "top" | "bottom" | "left" | "right";
@@ -21,7 +23,9 @@ export type TooltipProps = {
 export function Tooltip({ content, position = "top", delay = 0, disabled = false, children, className }: TooltipProps) {
   const [open, setOpen] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const wrapRef = useRef<HTMLSpanElement>(null);
   const tooltipId = useId();
+  const coords = useFloatingCoords(wrapRef, position, open && !disabled);
 
   useEffect(() => () => clearTimeout(timeoutRef.current), []);
 
@@ -52,6 +56,7 @@ export function Tooltip({ content, position = "top", delay = 0, disabled = false
   return (
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- listens for hover/focus bubbling from the focusable trigger inside, not itself interactive
     <span
+      ref={wrapRef}
       className={[styles.wrap, className].filter(Boolean).join(" ")}
       onMouseEnter={show}
       onMouseLeave={hide}
@@ -62,11 +67,20 @@ export function Tooltip({ content, position = "top", delay = 0, disabled = false
       }}
     >
       {trigger}
-      {open && !disabled && (
-        <span id={tooltipId} role="tooltip" className={[styles.bubble, styles[position]].join(" ")}>
-          {content}
-        </span>
-      )}
+      {open &&
+        !disabled &&
+        coords &&
+        createPortal(
+          <span
+            id={tooltipId}
+            role="tooltip"
+            className={[styles.bubble, styles[position]].join(" ")}
+            style={{ top: coords.top, left: coords.left, transform: FLOATING_TRANSFORM[position] }}
+          >
+            {content}
+          </span>,
+          document.body,
+        )}
     </span>
   );
 }

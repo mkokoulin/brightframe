@@ -23,14 +23,22 @@ describe("LikeButton", () => {
   });
 
   it("stops the click from bubbling to a parent handler", () => {
+    // A clickable card (role="button"/tabIndex/onKeyDown, same pattern real
+    // consumers nest this in) is the realistic scenario this guards against —
+    // a plain <div onClick> would itself be an a11y violation.
     const onToggle = vi.fn();
     const parentClick = vi.fn();
     render(
-      <div onClick={parentClick}>
-        <LikeButton liked={false} count={0} onToggle={onToggle} />
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={parentClick}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") parentClick(); }}
+      >
+        <LikeButton liked={false} count={0} onToggle={onToggle} likeLabel="Like" />
       </div>,
     );
-    fireEvent.click(screen.getByRole("button"));
+    fireEvent.click(screen.getByRole("button", { name: "Like" }));
     expect(onToggle).toHaveBeenCalledTimes(1);
     expect(parentClick).not.toHaveBeenCalled();
   });

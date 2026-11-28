@@ -16,8 +16,8 @@
 }
 
 .bubble {
-  position: absolute;
-  z-index: var(--z-10);
+  position: fixed;
+  z-index: var(--z-400);
 
   width: max-content;
   max-width: 220px;
@@ -45,11 +45,10 @@
   border: var(--border-width-5) solid transparent;
 }
 
-.top {
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
-}
+/* top/left/bottom/right positioning of the bubble itself is computed in JS
+   (see useFloatingCoords) since it's portaled to document.body — these
+   classes only style the direction arrow. */
+
 .top::after {
   top: 100%;
   left: 50%;
@@ -57,11 +56,6 @@
   border-top-color: var(--c-text-1);
 }
 
-.bottom {
-  top: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
-}
 .bottom::after {
   bottom: 100%;
   left: 50%;
@@ -69,11 +63,6 @@
   border-bottom-color: var(--c-text-1);
 }
 
-.left {
-  right: calc(100% + 8px);
-  top: 50%;
-  transform: translateY(-50%);
-}
 .left::after {
   left: 100%;
   top: 50%;
@@ -81,11 +70,6 @@
   border-left-color: var(--c-text-1);
 }
 
-.right {
-  left: calc(100% + 8px);
-  top: 50%;
-  transform: translateY(-50%);
-}
 .right::after {
   right: 100%;
   top: 50%;
